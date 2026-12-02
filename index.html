@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario de Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0618;--wine:#5a0f35;--neon:#ff4fa8;--neon2:#ff9fd0;--gold:#ffd98a;--ink:#ffeaf5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#4a0d2e 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.app{max-width:520px;margin:0 auto;position:relative;padding-bottom:30px}
+.hero{position:relative;height:clamp(300px,82vw,400px);overflow:hidden}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.title{position:absolute;left:0;right:0;top:clamp(20px,6vw,34px);text-align:center;padding:0 16px}
+.neon{font:400 clamp(40px,11vw,58px)/1 Yellowtail,cursive;color:#fff;text-shadow:0 0 4px #fff,0 0 12px var(--neon),0 0 24px var(--neon),0 0 44px var(--neon);animation:flick 5s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}95%{opacity:1}96%{opacity:.7}}
+h1{margin:6px 0 0;font:700 clamp(28px,7.5vw,40px)/1.05 "Playfair Display",serif;background:linear-gradient(180deg,#fff6e0,var(--gold) 60%,#e0a94a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.pill{display:inline-block;margin-top:10px;padding:5px 16px;border:1.5px solid var(--gold);border-radius:999px;font:italic 600 15px "Playfair Display",serif;color:#fff4dc;background:rgba(90,15,53,.75);box-shadow:0 0 12px rgba(255,217,138,.35)}
+.count{text-align:center;font-weight:700;color:var(--neon2);margin:6px 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,2vw,11px);padding:0 clamp(10px,3vw,18px)}
+.t{position:relative;aspect-ratio:1/1.08;border-radius:12px;border:1.6px solid var(--neon);background:linear-gradient(170deg,#7a1546,#4a0b2c);color:#fff;
+box-shadow:0 0 8px rgba(255,79,168,.6),inset 0 0 12px rgba(255,79,168,.35);cursor:pointer;padding:12px 0 0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .2s}
+.t::before{content:"";position:absolute;left:-2px;right:-2px;top:-3px;height:13px;border-radius:10px 10px 0 0;
+background:linear-gradient(#fff,#fff) top/100% 5px no-repeat,radial-gradient(circle at 50% 0,#fff 5px,transparent 5.5px) 0 2px/11px 10px repeat-x;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.t:hover{transform:translateY(-2px)}
+.t:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.t .n{font:600 clamp(17px,4.6vw,24px)/1 "Playfair Display",serif;font-style:italic;text-shadow:0 0 6px var(--neon)}
+.t .day-icon{width:58%;height:54%;object-fit:contain;display:block;filter:drop-shadow(0 0 4px var(--neon));position:relative;z-index:1}
+.t.open .day-icon{filter:drop-shadow(0 0 4px #fff)}
+.t.today .day-icon{filter:drop-shadow(0 0 5px var(--gold))}
+.t.locked{opacity:.55;cursor:not-allowed;box-shadow:0 0 4px rgba(255,79,168,.3)}
+.t.open{background:linear-gradient(170deg,#ff7cbd,#e0287f);border-color:#ffd0e8}
+.t.today{border-color:var(--gold);box-shadow:0 0 10px var(--gold),0 0 22px rgba(255,217,138,.6),inset 0 0 12px rgba(255,217,138,.4);animation:pulse 1.8s ease-in-out infinite}
+.t.gold{border-color:var(--gold)}
+@keyframes pulse{50%{box-shadow:0 0 4px var(--gold),0 0 30px rgba(255,217,138,.8),inset 0 0 12px rgba(255,217,138,.4)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{text-align:center;min-height:24px;margin:14px 16px 0;font-weight:700;color:var(--neon2)}
+.foot{position:relative;height:150px;margin-top:6px}.foot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.snow i{position:absolute;top:-12px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 6px rgba(255,255,255,.9);animation:fall linear infinite}
+@keyframes fall{to{transform:translate(20px,105vh)}}
+
+/* ===== Pantalla de sorpresa ===== */
+.ov{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;background:linear-gradient(180deg,#5a0f35,#2a0618)}
+.ov.on{display:block}
+/* Fondo común para TODAS las sorpresas */
+.ov .fondo{position:fixed;inset:0;background:#c2407f var(--fondo,none) center/cover no-repeat;pointer-events:none}
+.ov .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,6,24,0) 40%,rgba(42,6,24,.25))}
+.ov svg.room{position:fixed;inset:0;width:100%;height:100%}
+.ov.has-bg svg.room{display:none}
+.ov:not(.has-bg) .fondo{display:none}
+.bar{position:relative;z-index:2;display:flex;justify-content:space-between;max-width:520px;margin:0 auto;padding:12px}
+.ico{width:44px;height:44px;border:0;border-radius:50%;background:rgba(42,6,24,.5);color:#fff;cursor:pointer;display:grid;place-items:center}
+.ico svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico:focus-visible{outline:3px solid var(--gold)}
+.arch{position:relative;z-index:2;width:min(360px,88vw);margin:40px auto 30px;padding:70px 26px 30px;text-align:center;
+border-radius:190px 190px 26px 26px;background:linear-gradient(180deg,rgba(138,26,82,.94),rgba(90,15,53,.94));border:6px dotted var(--gold);
+box-shadow:0 0 0 3px #7a1546,0 0 26px rgba(255,217,138,.7),inset 0 0 30px rgba(255,79,168,.35)}
+.arch .bow{position:absolute;left:50%;top:-52px;width:170px;transform:translateX(-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.day{font:700 44px/1 "Playfair Display",serif;color:#fff2d6;text-shadow:0 0 12px rgba(255,217,138,.7)}
+.day::before,.day::after{content:"✦";font-size:22px;color:var(--gold);margin:0 10px;vertical-align:middle}
+.gift{width:170px;margin:12px auto 6px;display:block;filter:drop-shadow(0 0 18px rgba(255,159,208,.8))}
+.gift.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.15) rotate(-4deg)}}
+.arch h2{margin:4px 0 4px;font:italic 600 26px/1.15 "Playfair Display",serif;color:#fff}
+.tease{margin:0 auto 18px;max-width:260px;font-size:17px}
+.reveal{display:none;margin:0 0 18px;padding:16px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,217,138,.5);font-size:18px}
+.reveal b{color:var(--gold)}
+.reveal .quote{font:italic 600 21px/1.35 "Playfair Display",serif;color:#fff}
+.reveal ol{text-align:left;margin:10px 0 0;padding-left:24px;font-size:16px}
+.reveal ol li{margin:0 0 7px}
+.reveal ol li::marker{color:var(--gold);font-weight:700}
+.surprise-image{display:block;width:100%;max-width:240px;max-height:220px;object-fit:contain;margin:0 auto 14px;border-radius:14px;filter:drop-shadow(0 0 10px rgba(255,159,208,.45))}
+.go{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 30px;border-radius:999px;border:2px solid var(--neon2);background:rgba(255,79,168,.18);color:#fff;
+font:600 20px "Playfair Display",serif;cursor:pointer;box-shadow:0 0 14px var(--neon),inset 0 0 10px rgba(255,79,168,.5)}
+.go svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.go:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.spark{position:fixed;z-index:9;pointer-events:none;width:8px;height:8px;border-radius:50%;animation:burst 1.3s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y));opacity:0}}
+@media(prefers-reduced-motion:reduce){.neon,.t.today,.spark,.gift.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="app">
+  <section class="hero">
+    <img class="scene" src="imagenes/Superior.png" alt="Decoración superior del calendario">
+    <div class="title">
+      <div class="neon">Para mi hermana</div>
+    </div>
+  </section>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="foot" aria-hidden="true">
+    <img src="imagenes/Inferior.png" alt="">
+  </div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dday">
+  <div class="fondo" aria-hidden="true"></div>
+  <!-- Fondo de respaldo: solo se ve si no se encuentra la imagen de fondo -->
+  <svg class="room" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="800" fill="#4a0b2c"/>
+    <path d="M230 60h150v330H230z" fill="#1d0a2a"/><path d="M230 140a75 80 0 0 1 150 0" fill="#1d0a2a"/>
+    <path d="M230 140a75 80 0 0 1 150 0V390H230z" fill="none" stroke="#f7c1dc" stroke-width="10"/>
+    <path d="M305 60v330M230 220h150" stroke="#f7c1dc" stroke-width="6"/>
+    <g transform="translate(70 520)"><path d="M0-260L-50-170h20L-70-90h25L-90 0h180L45-90h25L30-170h20z" fill="#244034"/>
+    <g fill="#ff9fd0"><circle cx="-20" cy="-150" r="7"/><circle cx="25" cy="-110" r="8"/><circle cx="-40" cy="-60" r="9"/><circle cx="40" cy="-30" r="9"/><circle cx="0" cy="-200" r="6"/></g>
+    <path d="M0-280l5 12h12l-10 8 4 12-11-7-11 7 4-12-10-8h12z" fill="#ffd98a"/></g>
+    <path d="M0 640C120 610 280 620 400 650V800H0z" fill="#f7c1dc" opacity=".9"/>
+  </svg>
+  <div class="bar">
+    <button class="ico" id="back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  </div>
+  <div class="arch">
+    <svg class="bow" viewBox="0 0 170 110" aria-hidden="true">
+      <path d="M85 50C60 5 5 5 12 40s50 25 73 10z" fill="#c2185b"/><path d="M85 50c25-45 80-45 73-10s-50 25-73 10z" fill="#c2185b"/>
+      <path d="M85 50C64 18 24 16 26 38s38 18 59 12zM85 50c21-32 61-34 59-12s-38 18-59 12z" fill="#e0407f"/>
+      <path d="M78 52L55 108l14-6 8 8 8-56zM92 52l23 56-14-6-8 8-8-56z" fill="#a0144b"/>
+      <circle cx="85" cy="52" r="13" fill="#ffd98a"/><circle cx="85" cy="52" r="8" fill="#e0407f"/>
+    </svg>
+    <div class="day" id="dday">Día 1</div>
+    <svg class="gift" id="gift" viewBox="0 0 170 150" aria-hidden="true">
+      <path d="M20 60h130v84H20z" fill="#ff9fd0" stroke="#fff" stroke-width="2"/>
+      <path d="M12 42h146v24H12z" fill="#ffc2e0" stroke="#fff" stroke-width="2"/>
+      <path d="M77 42h16v102H77z" fill="#ff4fa8"/>
+      <path d="M85 42C60 0 25 10 40 34s45 8 45 8zM85 42c25-42 60-32 45-8s-45 8-45 8z" fill="#ff6fb3" stroke="#fff" stroke-width="2"/>
+      <g fill="#fff"><path d="M30 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM150 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+    </svg>
+    <h2>¡Sorpresa del día!</h2>
+    <p class="tease" id="tease"></p>
+    <div class="reveal" id="reveal" aria-live="polite"></div>
+    <button class="go" id="go"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>Ver sorpresa</button>
+  </div>
+</div>
+
+<script>
+{
+/* =========================================================
+   RUTAS DE IMÁGENES (ajustadas a tu carpeta)
+   ========================================================= */
+const ICONOS = "imagenes/iconos_calendario_sara_png/iconos_calendario_sara/";
+const SORP   = "imagenes/Sorpresas/";
+
+/* Fondo de TODAS las sorpresas.
+   Se prueba cada ruta en orden y se usa la primera que exista.
+   Si tu imagen de fondo tiene otro nombre, ponlo de primero aquí. */
+const FONDOS = [SORP+"Berracofondo.png"];
+
+/* =========================================================
+   DÍA 1 (fijo): mensaje de bienvenida
+   ========================================================= */
+const INTRO = {
+  tease:"Descubre el primer mensaje que te escribí.",
+  html:"¡Empieza la cuenta regresiva! Que este diciembre brille tanto como tú."
+};
+
+
+/* =========================================================
+   BOLSA ALEATORIA (días 2 al 25)
+   Se mezclan una sola vez y el orden queda guardado,
+   así cada día siempre muestra la misma sorpresa.
+   ========================================================= */
+const BOLSA = [
+  /* --- Sorpresas con imagen --- */
+  {tease:"¡Te llegó correo!", img:"correo.png",
+   html:"Una carta escrita solo para ti. <b>Léela con calma.</b> ♥"},
+  {tease:"Hoy hay algo directo del corazón.", img:"nosotras.png",
+   html:"Gracias por tanto <b>Te quiero muchísimo.</b>"},
+  {tease:"Para que cada dia veas lo linda que eres", img:"espejo.png",
+   html:"Ponte hoy tu outfit favorito aunque no vayas a ninguna parte."},
+  {tease:"Hoy toca mirar la vida en rosa.", img:"stickers.png",
+   html:"Para que "},
+  {tease:"Descubre el vale especial que preparé para ti.", img:"temu.png",
+   html:""},
+  {tease:"Algo para hacer juntas.", img:"monedas.png",
+   html:"Hoy decoramos algo juntas"},
+  {tease:"", img:"moñito.png",
+   html:""},
+  {tease:"", img:"helado.png",
+   html:""},
+  {tease:"Vale por...", img:"pelicula.png",
+   html:"<b>Vale por</b> una noche de películas: tú eliges, yo pongo las crispetas."},
+  {tease:"Un momento solo para ti.", img:"mascarilla.png",
+   html:"<b>Vale por</b> una tarde de spa en casa: uñas, música suave y cero afanes."},
+  {tease:"Algo tierno para hoy.", img:"capsula.png",
+   html:""},
+  {tease:"", img:"diploma.png",
+   html:"A la consentida"},
+  {tease:"Ganaste", img:"oficio.png",
+   html:""},
+  {tease:"Algo dulce para hoy.", img:"chocolatina.png",
+   html:"Hagamos juntas <b>galletas o buñuelos</b>. Tú decoras, yo me como las feas."},
+  {tease:"Un detallito para tus páginas favoritas.", img:"separadoer.png",
+   html:"Lo mejor de esta Navidad no está debajo del árbol"},
+
+  /* --- Mensajes --- */
+  {tease:"Un mensaje muy especial.",
+   html:"<p class='quote'>Tu papá estaría muy orgulloso de ti, así como lo estamos todos.</p>Cada paso que das lo lleva contigo. <b>Nunca lo olvides.</b>"},
+  {tease:"Algo que quiero que sepas.",
+   html:"<p class='quote'>Eres una buena persona de verdad.</p>De las que ayudan sin que nadie lo pida, de las que escuchan, de las que hacen que los demás se sientan en casa. <b>Eso no se compra ni se aprende: se es.</b>"},
+  {tease:"Una lista hecha con amor.",
+   html:"<b>10 razones por las que eres especial:</b><ol>"+
+     "<li>Tu forma de ser es muy tierna</li>"+
+     "<li>Tienes un corazón enorme.</li>"+
+     "<li>Todos te queremos</li>"+
+     "<li>Siempre estás cuando alguien te necesita.</li>"+
+     "<li>Eres valiente, aunque a veces no lo notes.</li>"+
+     "<li>Tienes un estilo que es solo tuyo.</li>"+
+     "<li>Haces que hablar sea liberador</li>"+
+     "<li>Eres sincera y auténtica.</li>"+
+     "<li>Nunca te rindes.</li>"+
+     "<li>Eres una linda persona</li></ol>"},
+  {tease:"Un deseo para ti.",
+   html:"<p class='quote'>«Nunca dejes de ser esa niña que se emociona con las pequeñas cosas».</p>"},
+  {tease:"Un deseo para ti.",
+   html:"<p class='quote'>«Que la vida siempre te sorprenda tan bonito como tú mereces».</p>"},
+  {tease:"Un recordatorio importante.",
+   html:"<p class='quote'>«Nunca te hagas pequeña para caber en lugares donde mereces brillar».</p>"},
+  {tease:"Para los días difíciles.",
+   html:"<p class='quote'>«Confía en ti, incluso en esos días en los que todavía no sabes de todo lo que eres capaz».</p>"},
+  {tease:"Un deseo para ti.",
+   html:"<p class='quote'>«Ojalá nunca pierdas la ilusión por todo lo bonito que todavía está por llegar».</p>"},
+  {tease:"¡Hoy hay que buscar!",
+   html:"Hay un regalo escondido donde <b>guardas tus zapatos favoritos</b>. Te quiero infinito. ♥"}
+];
+
+/* =========================================================
+   LÓGICA
+   ========================================================= */
+const KEY_OPEN="adv-sara", KEY_ORDEN="adv-sara-orden-v3";
+const preview=location.hash==="#preview";
+const now=new Date(),m=now.getMonth();
+const today=m===11?now.getDate():(m<11?0:31);
+const $=id=>document.getElementById(id);
+
+let opened=[];try{opened=JSON.parse(localStorage.getItem(KEY_OPEN)||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY_OPEN,JSON.stringify(opened))}catch(e){}};
+
+/* Orden aleatorio guardado */
+function shuffled(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let orden=null;
+try{orden=JSON.parse(localStorage.getItem(KEY_ORDEN)||"null")}catch(e){}
+if(!Array.isArray(orden)||orden.length!==BOLSA.length||new Set(orden).size!==BOLSA.length){
+  orden=shuffled(BOLSA.length);
+  try{localStorage.setItem(KEY_ORDEN,JSON.stringify(orden))}catch(e){}
+}
+function sorpresa(d){
+  if(d===1)return INTRO;
+  const s=BOLSA[orden[d-2]];
+  return {...s,img:s.img?(s.img.includes("/")?s.img:SORP+s.img):null};
+}
+
+/* Fondo común */
+(function cargarFondo(i){
+  if(i>=FONDOS.length)return;
+  const im=new Image();
+  im.onload=()=>{$("ov").style.setProperty("--fondo",`url("${FONDOS[i]}")`);$("ov").classList.add("has-bg")};
+  im.onerror=()=>cargarFondo(i+1);
+  im.src=FONDOS[i];
+})(0);
+
+const can=d=>preview||d<=today;
+function render(){
+  let h="";
+  for(let d=1;d<=25;d++){
+    const o=opened.includes(d);
+    const c=["t",o?"open":"",!can(d)?"locked":"",d===today&&!o?"today":"",d===25?"gold":""].join(" ");
+    const icon=ICONOS+"icono_"+String(d).padStart(2,"0")+".png";
+    h+=`<button class="${c}" data-d="${d}" aria-label="Día ${d}${can(d)?"":", aún bloqueado"}"><span class="n">${d}</span><img class="day-icon" src="${icon}" alt="" loading="lazy" onerror="this.style.display='none'"></button>`;
+  }
+  $("grid").innerHTML=h;
+  const left=Math.max(0,25-today);
+  $("count").textContent=today>=25?"¡Feliz Navidad!":left===1?"¡Falta 1 día para Navidad!":`Faltan ${left} días para Navidad`;
+}
+function sparks(x,y){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(let i=0;i<26;i++){const s=document.createElement("span");s.className="spark";s.style.left=x+"px";s.style.top=y+"px";
+    s.style.background=["#ffd98a","#ff4fa8","#fff","#ff9fd0"][i%4];s.style.setProperty("--x",(Math.random()*260-130)+"px");s.style.setProperty("--y",(Math.random()*260-170)+"px");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+let cur=0;
+function openDay(d){cur=d;$("dday").textContent="Día "+d;$("tease").textContent=sorpresa(d).tease;
+  $("reveal").style.display="none";$("reveal").innerHTML="";$("go").style.display="";$("tease").style.display="";
+  $("ov").classList.add("on");$("ov").scrollTop=0;document.body.style.overflow="hidden";$("back").focus()}
+function closeOv(){$("ov").classList.remove("on");document.body.style.overflow="";render()}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".t");if(!b)return;const d=+b.dataset.d;
+  if(!can(d)){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("msg").textContent=`¡Paciencia! La casilla ${d} se abre el ${d} de diciembre.`;return}
+  $("msg").textContent="";openDay(d)});
+$("go").addEventListener("click",()=>{
+  const s=sorpresa(cur);
+  const imgHtml=s.img?`<img class="surprise-image" src="${s.img}" alt="Sorpresa del día ${cur}" onerror="this.remove()">`:"";
+  $("reveal").innerHTML=imgHtml+s.html;$("reveal").style.display="block";$("go").style.display="none";$("tease").style.display="none";
+  const g=$("gift");g.classList.remove("pop");void g.offsetWidth;g.classList.add("pop");
+  const r=g.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2);
+  if(!opened.includes(cur)){opened.push(cur);save()}});
+$("back").addEventListener("click",closeOv);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeOv()});
+/* nieve */
+{
+  $("snow").innerHTML=Array.from({length:60},()=>{const s=(2+Math.random()*4).toFixed(1);return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s"></i>`}).join("")}
+render();
+}
+</script>
+</body>
+</html>
