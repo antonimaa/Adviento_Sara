@@ -42,10 +42,8 @@ background:linear-gradient(#fff,#fff) top/100% 5px no-repeat,radial-gradient(cir
 .snow i{position:absolute;top:-12px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 6px rgba(255,255,255,.9);animation:fall linear infinite}
 @keyframes fall{to{transform:translate(20px,105vh)}}
 
-/* ===== Pantalla de sorpresa ===== */
 .ov{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;background:linear-gradient(180deg,#5a0f35,#2a0618)}
 .ov.on{display:block}
-/* Fondo común para TODAS las sorpresas */
 .ov .fondo{position:fixed;inset:0;background:#c2407f var(--fondo,none) center/cover no-repeat;pointer-events:none}
 .ov .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,6,24,0) 40%,rgba(42,6,24,.25))}
 .ov svg.room{position:fixed;inset:0;width:100%;height:100%}
@@ -100,7 +98,6 @@ font:600 20px "Playfair Display",serif;cursor:pointer;box-shadow:0 0 14px var(--
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dday">
   <div class="fondo" aria-hidden="true"></div>
-  <!-- Fondo de respaldo: solo se ve si no se encuentra la imagen de fondo -->
   <svg class="room" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="400" height="800" fill="#4a0b2c"/>
     <path d="M230 60h150v330H230z" fill="#1d0a2a"/><path d="M230 140a75 80 0 0 1 150 0" fill="#1d0a2a"/>
@@ -138,99 +135,75 @@ font:600 20px "Playfair Display",serif;cursor:pointer;box-shadow:0 0 14px var(--
 
 <script>
 {
-/* =========================================================
-   RUTAS DE IMÁGENES (ajustadas a tu carpeta)
-   ========================================================= */
 const ICONOS = "imagenes/iconos_calendario_sara_png/iconos_calendario_sara/";
 const SORP   = "imagenes/Sorpresas/";
-
-/* Fondo de TODAS las sorpresas.
-   Se prueba cada ruta en orden y se usa la primera que exista.
-   Si tu imagen de fondo tiene otro nombre, ponlo de primero aquí. */
 const FONDOS = [SORP+"Berracofondo.png"];
-
-/* =========================================================
-   DÍA 1 (fijo): mensaje de bienvenida
-   ========================================================= */
 const INTRO = {
   tease:"Descubre el primer mensaje que te escribí.",
   html:"¡Empieza la cuenta regresiva! Que este diciembre brille tanto como tú."
 };
+const DIAS = {
+  2: {tease:"Algo que quiero que sepas.",
+      html:"<p class='quote'>Eres muy importante para todos lo que te queremos.</p>Gracias por estar, por escuchar, por ser tu, nunca dejes que nadie apague tu brillo y siguenos contagiando de tu magia"},
+  3: {tease:"¡Te llegó correo!", img:"correo.png",
+      html:"Una carta escrita solo para ti. <b>Léela con calma.</b> ♥"},
+  4: {tease:"Para que cada dia veas lo linda que eres", img:"espejo.png",
+      html:"Ponte hoy tu outfit favorito y mira a cada momento lo bella que vas"},
+  5: {tease:"Un deseo para ti.",
+      html:"<p class='quote'>«Que puedas lograr cada cosa que tu corazón alberga, reclama un raspa y gana hecho para ti».</p>"},
+  6: {tease:"Hoy toca mirar la vida en rosa.", img:"stickers.png",
+      html:"Para que se los coloques a merengon y a todo lo que tu ames"},
+  7: {tease:"Vale por...", img:"pelicula.png",
+      html:"<b>Vale por</b> una noche de películas: tú eliges, yo pongo las crispetas."},
+  8: {tease:"Una lista hecha con amor.",
+      html:"<b>10 razones por las que eres especial:</b><ol>"+
+        "<li>Tu forma de ser es muy tierna</li>"+
+        "<li>Tienes un corazón enorme.</li>"+
+        "<li>Todos te queremos</li>"+
+        "<li>Siempre estás cuando alguien te necesita.</li>"+
+        "<li>Eres valiente, aunque a veces no lo notes.</li>"+
+        "<li>Tienes un estilo que es solo tuyo.</li>"+
+        "<li>Haces que hablar sea liberador</li>"+
+        "<li>Eres sincera y auténtica.</li>"+
+        "<li>Nunca te rindes.</li>"+
+        "<li>Eres una linda persona</li></ol>"},
+  9: {tease:"Un momento solo para ti.", img:"mascarilla.png",
+      html:"<b>Vale por</b> una tarde de spa en casa: uñas, música suave y cero afanes."},
+ 10: {tease:"Vale por", img:"helado.png",
+      html:""},
+ 11: {tease:"Un recordatorio importante.",
+      html:"<p class='quote'>«Nunca te hagas pequeña para caber en lugares donde mereces estar».</p>"},
+ 12: {tease:"", img:"moñito.png",
+      html:""},
+ 13: {tease:"Un detallito para tus páginas favoritas.", img:"separadoer.png",
+      html:"Lo mejor de esta Navidad no está debajo del árbol"},
+ 14: {tease:"Para los días difíciles.",
+      html:"<p class='quote'>«Confía en ti, incluso en esos días en los que todavía no sabes de todo lo que eres capaz».</p>"},
+ 15: {tease:"Algo para hacer juntas.", img:"monedas.png",
+      html:"Para que lleves la suerte contigo"},
+ 16: {tease:"Algo dulce para hoy.", img:"chocolatina.png",
+      html:"Hagamos juntas <b>galletas o buñuelos</b>. Tú decoras, yo me como las feas."},
+ 17: {tease:"Un deseo para ti.",
+      html:"<p class='quote'>«Que la vida siempre te sorprenda tan bonito como tú mereces».</p>"},
+ 18: {tease:"Algo tierno para hoy.", img:"capsula.png",
+      html:""},
+ 19: {tease:"", img:"diploma.png",
+      html:"A la consentida"},
+ 20: {tease:"Un deseo para ti.",
+      html:"<p class='quote'>«Ojalá nunca pierdas la ilusión por todo lo bonito que todavía está por llegar».</p>"},
+ 21: {tease:"Descubre el vale especial que preparé para ti.", img:"temu.png",
+      html:""},
+ 22: {tease:"Ganaste", img:"oficio.png",
+      html:"Ni que decir jajaja"},
+ 23: {tease:"Hoy hay algo directo del corazón.", img:"nosotras.png",
+      html:"Gracias por tanto <b>Te quiero muchísimo.</b>"},
+ 24: {tease:"Un mensaje muy especial.",
+      html:"<p class='quote'>Tu papá estaría muy orgulloso de ti, así como lo estamos todos.</p>Cada paso que das lo lleva contigo. <b>Nunca lo olvides.</b>"},
+ 25: {tease:"Tengo un video para ti",
+      html:"Hay un regalo escondido donde <b>se da la ilusion de abrir un detalle</b>. Te quiero infinito. ♥"}
+};
 
-
-/* =========================================================
-   BOLSA ALEATORIA (días 2 al 25)
-   Se mezclan una sola vez y el orden queda guardado,
-   así cada día siempre muestra la misma sorpresa.
-   ========================================================= */
-const BOLSA = [
-  /* --- Sorpresas con imagen --- */
-  {tease:"¡Te llegó correo!", img:"correo.png",
-   html:"Una carta escrita solo para ti. <b>Léela con calma.</b> ♥"},
-  {tease:"Hoy hay algo directo del corazón.", img:"nosotras.png",
-   html:"Gracias por tanto <b>Te quiero muchísimo.</b>"},
-  {tease:"Para que cada dia veas lo linda que eres", img:"espejo.png",
-   html:"Ponte hoy tu outfit favorito aunque no vayas a ninguna parte."},
-  {tease:"Hoy toca mirar la vida en rosa.", img:"stickers.png",
-   html:"Para que "},
-  {tease:"Descubre el vale especial que preparé para ti.", img:"temu.png",
-   html:""},
-  {tease:"Algo para hacer juntas.", img:"monedas.png",
-   html:"Hoy decoramos algo juntas"},
-  {tease:"", img:"moñito.png",
-   html:""},
-  {tease:"", img:"helado.png",
-   html:""},
-  {tease:"Vale por...", img:"pelicula.png",
-   html:"<b>Vale por</b> una noche de películas: tú eliges, yo pongo las crispetas."},
-  {tease:"Un momento solo para ti.", img:"mascarilla.png",
-   html:"<b>Vale por</b> una tarde de spa en casa: uñas, música suave y cero afanes."},
-  {tease:"Algo tierno para hoy.", img:"capsula.png",
-   html:""},
-  {tease:"", img:"diploma.png",
-   html:"A la consentida"},
-  {tease:"Ganaste", img:"oficio.png",
-   html:""},
-  {tease:"Algo dulce para hoy.", img:"chocolatina.png",
-   html:"Hagamos juntas <b>galletas o buñuelos</b>. Tú decoras, yo me como las feas."},
-  {tease:"Un detallito para tus páginas favoritas.", img:"separadoer.png",
-   html:"Lo mejor de esta Navidad no está debajo del árbol"},
-
-  /* --- Mensajes --- */
-  {tease:"Un mensaje muy especial.",
-   html:"<p class='quote'>Tu papá estaría muy orgulloso de ti, así como lo estamos todos.</p>Cada paso que das lo lleva contigo. <b>Nunca lo olvides.</b>"},
-  {tease:"Algo que quiero que sepas.",
-   html:"<p class='quote'>Eres una buena persona de verdad.</p>De las que ayudan sin que nadie lo pida, de las que escuchan, de las que hacen que los demás se sientan en casa. <b>Eso no se compra ni se aprende: se es.</b>"},
-  {tease:"Una lista hecha con amor.",
-   html:"<b>10 razones por las que eres especial:</b><ol>"+
-     "<li>Tu forma de ser es muy tierna</li>"+
-     "<li>Tienes un corazón enorme.</li>"+
-     "<li>Todos te queremos</li>"+
-     "<li>Siempre estás cuando alguien te necesita.</li>"+
-     "<li>Eres valiente, aunque a veces no lo notes.</li>"+
-     "<li>Tienes un estilo que es solo tuyo.</li>"+
-     "<li>Haces que hablar sea liberador</li>"+
-     "<li>Eres sincera y auténtica.</li>"+
-     "<li>Nunca te rindes.</li>"+
-     "<li>Eres una linda persona</li></ol>"},
-  {tease:"Un deseo para ti.",
-   html:"<p class='quote'>«Nunca dejes de ser esa niña que se emociona con las pequeñas cosas».</p>"},
-  {tease:"Un deseo para ti.",
-   html:"<p class='quote'>«Que la vida siempre te sorprenda tan bonito como tú mereces».</p>"},
-  {tease:"Un recordatorio importante.",
-   html:"<p class='quote'>«Nunca te hagas pequeña para caber en lugares donde mereces brillar».</p>"},
-  {tease:"Para los días difíciles.",
-   html:"<p class='quote'>«Confía en ti, incluso en esos días en los que todavía no sabes de todo lo que eres capaz».</p>"},
-  {tease:"Un deseo para ti.",
-   html:"<p class='quote'>«Ojalá nunca pierdas la ilusión por todo lo bonito que todavía está por llegar».</p>"},
-  {tease:"¡Hoy hay que buscar!",
-   html:"Hay un regalo escondido donde <b>guardas tus zapatos favoritos</b>. Te quiero infinito. ♥"}
-];
-
-/* =========================================================
-   LÓGICA
-   ========================================================= */
-const KEY_OPEN="adv-sara", KEY_ORDEN="adv-sara-orden-v3";
+const KEY_OPEN="adv-sara";
 const preview=location.hash==="#preview";
 const now=new Date(),m=now.getMonth();
 const today=m===11?now.getDate():(m<11?0:31);
@@ -239,21 +212,12 @@ const $=id=>document.getElementById(id);
 let opened=[];try{opened=JSON.parse(localStorage.getItem(KEY_OPEN)||"[]")}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY_OPEN,JSON.stringify(opened))}catch(e){}};
 
-/* Orden aleatorio guardado */
-function shuffled(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let orden=null;
-try{orden=JSON.parse(localStorage.getItem(KEY_ORDEN)||"null")}catch(e){}
-if(!Array.isArray(orden)||orden.length!==BOLSA.length||new Set(orden).size!==BOLSA.length){
-  orden=shuffled(BOLSA.length);
-  try{localStorage.setItem(KEY_ORDEN,JSON.stringify(orden))}catch(e){}
-}
 function sorpresa(d){
   if(d===1)return INTRO;
-  const s=BOLSA[orden[d-2]];
+  const s=DIAS[d]||{tease:"",html:""};
   return {...s,img:s.img?(s.img.includes("/")?s.img:SORP+s.img):null};
 }
 
-/* Fondo común */
 (function cargarFondo(i){
   if(i>=FONDOS.length)return;
   const im=new Image();
@@ -296,7 +260,6 @@ $("go").addEventListener("click",()=>{
   if(!opened.includes(cur)){opened.push(cur);save()}});
 $("back").addEventListener("click",closeOv);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeOv()});
-/* nieve */
 {
   $("snow").innerHTML=Array.from({length:60},()=>{const s=(2+Math.random()*4).toFixed(1);return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s"></i>`}).join("")}
 render();
